@@ -40,17 +40,17 @@ def ensure_ffmpeg_installed():
 
 def get_config_path():
     """Returns the path to the configuration file."""
-    if getattr(sys, 'frozen', False):  # Wenn als EXE ausgeführt
+    if getattr(sys, 'frozen', False):  # When running as an executable
         base_path = sys._MEIPASS
-    else:  # Wenn als Python-Skript ausgeführt
+    else:  # When running as a Python script
         base_path = os.path.dirname(os.path.abspath(__file__))
     return os.path.join(base_path, "config.json")
 
 def get_playlists_state_path():
     """Returns the path to the playlist state file."""
-    if getattr(sys, 'frozen', False):  # Wenn als EXE ausgeführt
+    if getattr(sys, 'frozen', False):  # When running as an executable
         base_path = sys._MEIPASS
-    else:  # Wenn als Python-Skript ausgeführt
+    else:  # When running as a Python script
         base_path = os.path.dirname(os.path.abspath(__file__))
     return os.path.join(base_path, "playlists_state.json")
 
@@ -198,7 +198,7 @@ def download_playlist(playlist, output_folder):
         subprocess.run(["spotdl", url, "--output", str(folder)], check=True)
         print(f"✅ Playlist '{name}' downloaded successfully.")
     except subprocess.CalledProcessError as e:
-        print(f"❌ Error beim Download der Playlist '{name}': {e}")
+        print(f"❌ Error downloading playlist '{name}': {e}")
 
 def update_playlists(client_id, client_secret):
     """Updates playlists by adding new songs and removing old ones."""
@@ -257,7 +257,7 @@ def update_playlists(client_id, client_secret):
                 file.unlink()  # Delete the file
             break
 
-        # Aktualisiere den gespeicherten Zustand
+        # Update the saved state
         playlists_state[playlist_id] = current_tracks
 
     # Save the updated playlist state.

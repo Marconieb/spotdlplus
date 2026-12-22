@@ -13,33 +13,33 @@ import json
 
 
 
-# Stelle sicher, dass spotdl installiert ist
+# Ensure spotdl is installed.
 def ensure_spotdl_installed():
     try:
         subprocess.run(["spotdl", "--version"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        print("✅ spotdl ist bereits installiert.")
+        print("✅ spotdl is already installed.")
     except FileNotFoundError:
-        print("⬇️ spotdl wird installiert...")
+        print("⬇️ Installing spotdl...")
         subprocess.check_call([sys.executable, "-m", "pip", "install", "spotdl"])
 
 def ensure_ffmpeg_installed():
-    """Überprüft, ob FFmpeg installiert ist, und installiert es bei Bedarf."""
+    """Checks whether FFmpeg is installed and installs it if needed."""
     try:
-        # Überprüfe, ob FFmpeg installiert ist
+        # Check whether FFmpeg is installed
         subprocess.run(["ffmpeg", "-version"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        print("✅ FFmpeg ist bereits installiert.")
+        print("✅ FFmpeg is already installed.")
     except FileNotFoundError:
-        print("⬇️ FFmpeg wird mit `spotdl --download-ffmpeg` installiert...")
+        print("⬇️ Installing FFmpeg with `spotdl --download-ffmpeg`...")
         try:
-            # Installiere FFmpeg mit spotdl
+            # Install FFmpeg using spotdl.
             subprocess.run(["spotdl", "--download-ffmpeg"], check=True)
-            print("✅ FFmpeg wurde erfolgreich mit `spotdl` installiert.")
+            print("✅ FFmpeg was installed successfully with `spotdl`.")
         except subprocess.CalledProcessError as e:
-            print(f"❌ Fehler: FFmpeg konnte nicht mit `spotdl` installiert werden: {e}")
+            print(f"❌ Error: Could not install FFmpeg with `spotdl`: {e}")
             sys.exit(1)
 
 def get_config_path():
-    """Gibt den Pfad zur Konfigurationsdatei zurück."""
+    """Returns the path to the configuration file."""
     if getattr(sys, 'frozen', False):  # Wenn als EXE ausgeführt
         base_path = sys._MEIPASS
     else:  # Wenn als Python-Skript ausgeführt
@@ -47,7 +47,7 @@ def get_config_path():
     return os.path.join(base_path, "config.json")
 
 def get_playlists_state_path():
-    """Gibt den Pfad zur Datei zurück, in der der Zustand der Playlists gespeichert wird."""
+    """Returns the path to the playlist state file."""
     if getattr(sys, 'frozen', False):  # Wenn als EXE ausgeführt
         base_path = sys._MEIPASS
     else:  # Wenn als Python-Skript ausgeführt
@@ -55,33 +55,33 @@ def get_playlists_state_path():
     return os.path.join(base_path, "playlists_state.json")
 
 def load_playlists_state():
-    """Lädt den gespeicherten Zustand der Playlists. Erstellt die Datei, falls sie nicht existiert."""
+    """Loads the saved playlist state. Creates the file if it does not exist."""
     state_path = get_playlists_state_path()
     try:
         with open(state_path, "r") as file:
             return json.load(file)
     except FileNotFoundError:
-        print("⚠️ Warnung: 'playlists_state.json' nicht gefunden. Eine neue Datei wird erstellt.")
+        print("⚠️ Warning: 'playlists_state.json' was not found. Creating a new file.")
         with open(state_path, "w") as file:
             json.dump({}, file, indent=4)
         return {}
 
 def save_playlists_state(state):
-    """Speichert den aktuellen Zustand der Playlists."""
+    """Saves the current playlist state."""
     state_path = get_playlists_state_path()
     with open(state_path, "w") as file:
         json.dump(state, file, indent=4)
 
-# Speichere die Zugangsdaten in einer Datei
+# Save credentials to a file.
 def save_credentials(client_id, client_secret):
-    """Speichert die Zugangsdaten in einer JSON-Datei."""
+    """Saves credentials to a JSON file."""
     config_path = get_config_path()
     with open(config_path, "w") as file:
         json.dump({"client_id": client_id, "client_secret": client_secret}, file)
 
-# Lade die Zugangsdaten aus der Datei
+# Load credentials from the file.
 def load_credentials():
-    """Lädt die Zugangsdaten aus der JSON-Datei."""
+    """Loads credentials from the JSON file."""
     config_path = get_config_path()
     try:
         with open(config_path, "r") as file:
@@ -89,7 +89,7 @@ def load_credentials():
     except FileNotFoundError:
         return None
 
-# GUI zur Eingabe von Zugangsdaten
+# GUI for entering credentials.
 def get_credentials_gui():
     credentials = {}
 
@@ -98,7 +98,7 @@ def get_credentials_gui():
         client_secret = client_secret_entry.get().strip()
 
         if not client_id or not client_secret:
-            messagebox.showerror("Fehler", "Client-ID und Client-Secret dürfen nicht leer sein!")
+            messagebox.showerror("Error", "Client ID and Client Secret cannot be empty!")
             return
 
         credentials["client_id"] = client_id
@@ -107,21 +107,21 @@ def get_credentials_gui():
         window.destroy()
 
     window = tk.Tk()
-    window.title("Spotify API Zugangsdaten")
+    window.title("Spotify API Credentials")
     window.geometry("400x250")
     window.configure(bg="#122112")
 
-    tk.Label(window, text="Gib deine Spotify-API-Zugangsdaten ein:", font=("Arial", 12), bg="#122112", fg="white").pack(pady=10)
+    tk.Label(window, text="Enter your Spotify API credentials:", font=("Arial", 12), bg="#122112", fg="white").pack(pady=10)
 
-    tk.Label(window, text="Client-ID:", bg="#122112", fg="white").pack(anchor="w", padx=10)
+    tk.Label(window, text="Client ID:", bg="#122112", fg="white").pack(anchor="w", padx=10)
     client_id_entry = tk.Entry(window, width=40, bg="#254626", fg="white", insertbackground="white")
     client_id_entry.pack(padx=10, pady=5)
 
-    tk.Label(window, text="Client-Secret:", bg="#122112", fg="white").pack(anchor="w", padx=10)
+    tk.Label(window, text="Client Secret:", bg="#122112", fg="white").pack(anchor="w", padx=10)
     client_secret_entry = tk.Entry(window, width=40, show="*", bg="#254626", fg="white", insertbackground="white")
     client_secret_entry.pack(padx=10, pady=5)
 
-    submit_button = tk.Button(window, text="Bestätigen", command=on_submit, bg="#18b41d", fg="white", font=("Arial", 10, "bold"))
+    submit_button = tk.Button(window, text="Confirm", command=on_submit, bg="#18b41d", fg="white", font=("Arial", 10, "bold"))
     submit_button.pack(pady=20)
 
     window.mainloop()
@@ -136,7 +136,7 @@ def get_all_playlists(sp):
 
 
     if not playlists:
-        messagebox.showinfo("Keine Playlists", "Es wurden keine Playlists gefunden.")
+        messagebox.showinfo("No Playlists", "No playlists were found.")
         return []
     
 
@@ -153,7 +153,7 @@ def choose_playlists_gui(playlists):
         window.destroy()
 
     window = tk.Tk()
-    window.title("🎵 Wähle deine Playlists")
+    window.title("🎵 Select Your Playlists")
 
     canvas = tk.Canvas(window)
     frame = ttk.Frame(canvas)
@@ -167,11 +167,11 @@ def choose_playlists_gui(playlists):
     variables = []
     for playlist in playlists:
         var = tk.BooleanVar()
-        cb = ttk.Checkbutton(frame, text=playlist.get('name', 'Unbekannte Playlist'), variable=var)
+        cb = ttk.Checkbutton(frame, text=playlist.get('name', 'Unknown Playlist'), variable=var)
         cb.pack(anchor="w", padx=10, pady=2)
         variables.append(var)
 
-    confirm_btn = ttk.Button(window, text="Herunterladen", command=on_confirm)
+    confirm_btn = ttk.Button(window, text="Download", command=on_confirm)
     confirm_btn.pack(pady=10)
 
     def on_frame_configure(event):
@@ -183,25 +183,25 @@ def choose_playlists_gui(playlists):
     return [playlists[i] for i in selected_indexes]
 
 def download_playlist(playlist, output_folder):
-    name = playlist.get('name', 'Unbekannt').strip().replace("/", "_")
+    name = playlist.get('name', 'Unknown').strip().replace("/", "_")
     url = playlist.get('external_urls', {}).get('spotify', '')
 
     if not url:
-        print(f"⚠️ Playlist '{name}' hat keine gültige URL. Übersprungen.")
+        print(f"⚠️ Playlist '{name}' has no valid URL. Skipping.")
         return
 
     folder = output_folder / name
     folder.mkdir(exist_ok=True)
 
-    print(f"\n▶ Lade Playlist: {name}")
+    print(f"\n▶ Downloading playlist: {name}")
     try:
         subprocess.run(["spotdl", url, "--output", str(folder)], check=True)
-        print(f"✅ Playlist '{name}' erfolgreich heruntergeladen.")
+        print(f"✅ Playlist '{name}' downloaded successfully.")
     except subprocess.CalledProcessError as e:
-        print(f"❌ Fehler beim Herunterladen der Playlist '{name}': {e}")
+        print(f"❌ Error beim Download der Playlist '{name}': {e}")
 
 def update_playlists(client_id, client_secret):
-    """Aktualisiert die Playlists, indem nur neue Songs hinzugefügt und alte entfernt werden."""
+    """Updates playlists by adding new songs and removing old ones."""
     try:
         sp = Spotify(auth_manager=SpotifyOAuth(
             client_id=client_id,
@@ -211,68 +211,68 @@ def update_playlists(client_id, client_secret):
             cache_path=".cache-" + client_id[:8]
         ))
     except Exception as e:
-        messagebox.showerror("Fehler", f"Authentifizierung fehlgeschlagen: {e}")
+        messagebox.showerror("Error", f"Authentication failed: {e}")
         return
 
     all_playlists = get_all_playlists(sp)
     if not all_playlists:
-        messagebox.showinfo("Keine Playlists", "Es wurden keine Playlists gefunden.")
+        messagebox.showinfo("No Playlists", "No playlists were found.")
         return
 
-    # Lade den gespeicherten Zustand der Playlists
+    # Load the saved playlist state.
     playlists_state = load_playlists_state()
 
     desktop_path = Path.home() / "Desktop" / "Playlists"
     desktop_path.mkdir(parents=True, exist_ok=True)
 
     for playlist in all_playlists:
-        playlist_name = playlist.get('name', 'Unbekannt').strip().replace("/", "_")
+        playlist_name = playlist.get('name', 'Unknown').strip().replace("/", "_")
         playlist_id = playlist.get('id')
         playlist_folder = desktop_path / playlist_name
         playlist_folder.mkdir(exist_ok=True)
 
-        # Hole die aktuellen Tracks der Playlist
+        # Get the current playlist tracks.
         results = sp.playlist_tracks(playlist_id)
         current_tracks = {track['track']['id']: track['track']['name'] for track in results['items']}
 
-        # Vergleiche mit dem gespeicherten Zustand
+        # Compare with the saved state.
         previous_tracks = playlists_state.get(playlist_id, {})
         new_tracks = {track_id: name for track_id, name in current_tracks.items() if track_id not in previous_tracks}
         removed_tracks = {track_id: name for track_id, name in previous_tracks.items() if track_id not in current_tracks}
 
-        # Lade neue Songs herunter
+        # Download new songs.
         for track_id, track_name in new_tracks.items():
-            print(f"⬇️ Lade neuen Song herunter: {track_name}")
-            # Hier kannst du den Download-Befehl für den Song einfügen
-            # Beispiel: subprocess.run(["spotdl", track_name, "--output", str(playlist_folder)], check=True)
+            print(f"⬇️ Downloading new track: {track_name}")
+            # Add the download command for the song here.
+            # Example: subprocess.run(["spotdl", track_name, "--output", str(playlist_folder)], check=True)
 
-        # Entferne alte Songs
+        # Remove old songs.
         for track_id, track_name in removed_tracks.items():
-            print(f"❌ Entferne alten Song: {track_name}")
-         # Suche nach der Datei im Ordner
+            print(f"❌ Removing old track: {track_name}")
+         # Find the file in the folder.
         for file in playlist_folder.iterdir():
-        # Überprüfe, ob der Dateiname den Tracknamen enthält
+        # Check whether the filename contains the track name.
             if track_name in file.stem:  # Vergleiche den Namen ohne Erweiterung
-                print(f"🗑️ Lösche Datei: {file}")
-                file.unlink()  # Lösche die Datei
+                print(f"🗑️ Deleting file: {file}")
+                file.unlink()  # Delete the file
             break
 
         # Aktualisiere den gespeicherten Zustand
         playlists_state[playlist_id] = current_tracks
 
-    # Speichere den aktualisierten Zustand der Playlists
+    # Save the updated playlist state.
     save_playlists_state(playlists_state)
 
-    messagebox.showinfo("Fertig", "Playlists wurden aktualisiert.")
+    messagebox.showinfo("Done", "Playlists have been updated.")
 
 def job():
-    print("Automatische Aktualisierung gestartet...")
+    print("Automatic update started...")
     update_playlists(CLIENT_ID, CLIENT_SECRET)
-    print("Automatische Aktualisierung abgeschlossen.")
+    print("Automatic update completed.")
 
 def schedule_updates():
-    """Plant die automatische stündliche Aktualisierung der Playlists."""
-    # Plane die Aktualisierung jede Stunde
+    """Schedules hourly playlist updates."""
+    # Schedule an update every hour.
     schedule.every().hour.do(job)
 
     def run_schedule():
@@ -284,12 +284,12 @@ def schedule_updates():
     thread.start()
 
 def create_combined_gui(client_id, client_secret):
-    """Erstellt eine kombinierte GUI zur Auswahl der Playlists und zur Eingabe der Zugangsdaten."""
+    """Creates a combined GUI for playlist selection and credential entry."""
     selected_indexes = []
     playlists = []
 
     def load_playlists():
-        """Lädt die Playlists des Benutzers."""
+        """Loads the user's playlists."""
         try:
             sp = Spotify(auth_manager=SpotifyOAuth(
                 client_id=client_id,
@@ -300,13 +300,13 @@ def create_combined_gui(client_id, client_secret):
             ))
             return get_all_playlists(sp)
         except Exception as e:
-            messagebox.showerror("Fehler", f"Authentifizierung fehlgeschlagen: {e}")
+            messagebox.showerror("Error", f"Authentication failed: {e}")
             return []
 
     def on_download_click():
-        """Startet das Herunterladen der ausgewählten Playlists."""
+        """Starts downloading the selected playlists."""
         if not selected_indexes:
-            messagebox.showinfo("Hinweis", "Bitte wähle mindestens eine Playlist aus.")
+            messagebox.showinfo("Notice", "Please select at least one playlist.")
             return
 
         desktop_path = Path.home() / "Desktop" / "Playlists"
@@ -314,49 +314,49 @@ def create_combined_gui(client_id, client_secret):
 
         for index in selected_indexes:
             playlist = playlists[index]
-            print(f"▶ Lade Playlist: {playlist.get('name', 'Unbekannt')}")
+            print(f"▶ Downloading playlist: {playlist.get('name', 'Unknown')}")
             download_playlist(playlist, desktop_path)
 
-        messagebox.showinfo("Fertig", "Die ausgewählten Playlists wurden heruntergeladen.")
+        messagebox.showinfo("Done", "The selected playlists have been downloaded.")
 
     def on_update_click():
-        """Startet die Aktualisierung der ausgewählten Playlists."""
+        """Starts updating the selected playlists."""
         if not selected_indexes:
-            messagebox.showinfo("Hinweis", "Bitte wähle mindestens eine Playlist aus.")
+            messagebox.showinfo("Notice", "Please select at least one playlist.")
             return
 
         update_playlists(client_id, client_secret)
 
     def on_playlist_select():
-        """Aktualisiert die Liste der ausgewählten Playlists."""
+        """Updates the list of selected playlists."""
         nonlocal selected_indexes
         selected_indexes = [idx for idx, var in enumerate(variables) if var.get()]
 
     def on_save_credentials():
-        """Speichert die eingegebenen Zugangsdaten."""
+        """Saves the entered credentials."""
         new_client_id = client_id_entry.get().strip()
         new_client_secret = client_secret_entry.get().strip()
 
         if not new_client_id or not new_client_secret:
-            messagebox.showerror("Fehler", "Client-ID und Client-Secret dürfen nicht leer sein!")
+            messagebox.showerror("Error", "Client ID and Client Secret cannot be empty!")
             return
 
         save_credentials(new_client_id, new_client_secret)
-        messagebox.showinfo("Erfolg", "Zugangsdaten wurden gespeichert.")
+        messagebox.showinfo("Success", "Credentials have been saved.")
         nonlocal client_id, client_secret
         client_id = new_client_id
         client_secret = new_client_secret
 
-    # Hauptfenster
+    # Main window.
     window = tk.Tk()
     window.title("Playlist-Manager")
     window.geometry("700x600")
     window.configure(bg="#f0f0f0")  # Hintergrundfarbe
 
-    # Überschrift
+    # Heading.
     tk.Label(window, text="Playlist-Manager", font=("Arial", 18, "bold"), bg="#f0f0f0", fg="#333").pack(pady=10)
 
-    # Canvas für die Playlist-Auswahl
+    # Canvas for playlist selection.
     canvas = tk.Canvas(window, bg="#ffffff", highlightthickness=0)
     frame = ttk.Frame(canvas)
     scrollbar = ttk.Scrollbar(window, orient="vertical", command=canvas.yview)
@@ -371,7 +371,7 @@ def create_combined_gui(client_id, client_secret):
 
     for playlist in playlists:
         var = tk.BooleanVar()
-        cb = ttk.Checkbutton(frame, text=playlist.get('name', 'Unbekannte Playlist'), variable=var, command=on_playlist_select)
+        cb = ttk.Checkbutton(frame, text=playlist.get('name', 'Unknown Playlist'), variable=var, command=on_playlist_select)
         cb.pack(anchor="w", padx=10, pady=2)
         variables.append(var)
 
@@ -380,13 +380,13 @@ def create_combined_gui(client_id, client_secret):
 
     frame.bind("<Configure>", on_frame_configure)
 
-    # Buttons
+    # Buttons.
     button_frame = tk.Frame(window, bg="#f0f0f0")
     button_frame.pack(pady=20)
 
     download_button = tk.Button(
         button_frame,
-        text="Playlists herunterladen",
+        text="Download Playlists",
         command=on_download_click,
         font=("Arial", 12, "bold"),
         bg="#4CAF50",
@@ -398,7 +398,7 @@ def create_combined_gui(client_id, client_secret):
 
     update_button = tk.Button(
         button_frame,
-        text="Playlists aktualisieren",
+        text="Update Playlists",
         command=on_update_click,
         font=("Arial", 12, "bold"),
         bg="#2196F3",
@@ -408,23 +408,23 @@ def create_combined_gui(client_id, client_secret):
     )
     update_button.grid(row=0, column=1, padx=10)
 
-    # Eingabefelder für Zugangsdaten
+    # Credential input fields.
     credentials_frame = tk.Frame(window, bg="#f0f0f0")
     credentials_frame.pack(side="bottom", pady=20, anchor="e", padx=20)
 
-    tk.Label(credentials_frame, text="Client-ID:", bg="#f0f0f0", fg="#333").grid(row=0, column=0, sticky="e", padx=5, pady=5)
+    tk.Label(credentials_frame, text="Client ID:", bg="#f0f0f0", fg="#333").grid(row=0, column=0, sticky="e", padx=5, pady=5)
     client_id_entry = tk.Entry(credentials_frame, width=30, bg="#ffffff", fg="#333")
     client_id_entry.insert(0, client_id)
     client_id_entry.grid(row=0, column=1, padx=5, pady=5)
 
-    tk.Label(credentials_frame, text="Client-Secret:", bg="#f0f0f0", fg="#333").grid(row=1, column=0, sticky="e", padx=5, pady=5)
+    tk.Label(credentials_frame, text="Client Secret:", bg="#f0f0f0", fg="#333").grid(row=1, column=0, sticky="e", padx=5, pady=5)
     client_secret_entry = tk.Entry(credentials_frame, width=30, show="*", bg="#ffffff", fg="#333")
     client_secret_entry.insert(0, client_secret)
     client_secret_entry.grid(row=1, column=1, padx=5, pady=5)
 
     save_button = tk.Button(
         credentials_frame,
-        text="Speichern",
+        text="Save",
         command=on_save_credentials,
         font=("Arial", 10, "bold"),
         bg="#4CAF50",
@@ -435,27 +435,27 @@ def create_combined_gui(client_id, client_secret):
     window.mainloop()
 
 def ensure_library_installed(library_name):
-    """Überprüft, ob eine Bibliothek installiert ist, und installiert sie bei Bedarf."""
+    """Checks whether a library is installed and installs it if needed."""
     try:
         __import__(library_name)
-        print(f"✅ {library_name} ist bereits installiert.")
+        print(f"✅ {library_name} is already installed.")
     except ImportError:
-        print(f"⬇️ {library_name} wird installiert...")
+        print(f"⬇️ Installing {library_name}...")
         subprocess.check_call([sys.executable, "-m", "pip", "install", library_name])
 
 if __name__ == "__main__":
-    # Überprüfe und installiere alle benötigten Bibliotheken
+    # Check and install all required libraries.
     required_libraries = ["spotipy", "schedule", "requests"]
     for lib in required_libraries:
         ensure_library_installed(lib)
 
-    # Stelle sicher, dass spotdl installiert ist
+    # Ensure spotdl is installed.
     ensure_spotdl_installed()
 
-    # Stelle sicher, dass FFmpeg installiert ist
+    # Ensure FFmpeg is installed.
     ensure_ffmpeg_installed()
 
-    # Lade oder frage die Zugangsdaten ab
+    # Load or request credentials.
     credentials = load_credentials()
     if credentials:
         client_id = credentials["client_id"]
@@ -466,17 +466,17 @@ if __name__ == "__main__":
         client_secret = credentials.get("client_secret")
         save_credentials(client_id, client_secret)
 
-    # Setze die Zugangsdaten als globale Variablen
+    # Set credentials as global variables.
     global CLIENT_ID, CLIENT_SECRET
     CLIENT_ID = client_id
     CLIENT_SECRET = client_secret
 
     if not CLIENT_ID or not CLIENT_SECRET:
-        print("❌ Fehler: Client-ID und Client-Secret sind erforderlich.")
+        print("❌ Error: Client ID and Client Secret are required.")
         sys.exit(1)
 
-    # Plane die automatische Aktualisierung
+    # Schedule automatic updates.
     schedule_updates()
 
-    # Starte die kombinierte GUI
+    # Start the combined GUI.
     create_combined_gui(CLIENT_ID, CLIENT_SECRET)
